@@ -1,0 +1,16 @@
+<div class="auth-container">
+  <div class="auth-header">
+    <h1>Система управления</h1>
+    <p>Добро пожаловать в систему для автоматизации поставок и реализации лекарственных препаратов</p>
+  </div>
+
+  <div class="auth-forms">
+    <!-- Форма для входа -->
+    <form class="auth-form" (ngSubmit)="onLogin()">
+      <input type="text" placeholder="Логин" [(ngModel)]="login" name="login" required />
+      <input type="password" placeholder="Пароль" [(ngModel)]="password" name="password" required />
+      <button type="submit">Войти</button>
+      <p *ngIf="loginError" style="color: red">{{ loginError }}</p>
+    </form>
+  </div>
+</div>

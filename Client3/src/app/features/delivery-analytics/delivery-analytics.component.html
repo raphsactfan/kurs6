@@ -1,0 +1,116 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Аналитика поставок</h2>
+    <button class="btn btn-secondary" (click)="goBackToMenu()">
+      Выйти в меню
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-item">
+      <label for="startDate">Дата начала:</label>
+      <input
+        id="startDate"
+        type="date"
+        [(ngModel)]="startDate"
+      />
+    </div>
+
+    <div class="filter-item">
+      <label for="endDate">Дата конца:</label>
+      <input
+        id="endDate"
+        type="date"
+        [(ngModel)]="endDate"
+      />
+    </div>
+
+    <button class="btn btn-primary" (click)="loadSummary()">
+      Обновить
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="info-message">
+    Загрузка данных...
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && summary" class="content">
+
+    <div class="kpi-cards">
+      <div class="kpi-card">
+        <div class="kpi-title">Общая стоимость поставок</div>
+        <div class="kpi-value">
+          {{ summary.totalCost | number:'1.2-2' }} BYN
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Количество поставок</div>
+        <div class="kpi-value">
+          {{ summary.deliveriesCount }}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Средняя стоимость поставки</div>
+        <div class="kpi-value">
+          {{ summary.averageDeliveryCost | number:'1.2-2' }} BYN
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Динамика стоимости поставок по дням</h3>
+
+      <div *ngIf="summary.dailyCost?.length === 0" class="info-message">
+        За выбранный период нет данных о поставках.
+      </div>
+
+      <table *ngIf="summary.dailyCost?.length" class="data-table">
+        <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Сумма, BYN</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let day of summary.dailyCost">
+          <td>{{ day.date }}</td>
+          <td>{{ day.totalCost | number:'1.2-2' }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h3>Топ поставленных препаратов</h3>
+
+      <div *ngIf="summary.topDeliveredDrugs?.length === 0" class="info-message">
+        Нет данных для отображения топа препаратов.
+      </div>
+
+      <table *ngIf="summary.topDeliveredDrugs?.length" class="data-table">
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Препарат</th>
+          <th>Поставлено, шт.</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let p of summary.topDeliveredDrugs; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ p.drugName }}</td>
+          <td>{{ p.totalQuantity }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

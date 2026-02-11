@@ -1,0 +1,137 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Аналитика клиентов</h2>
+    <button class="btn btn-secondary" (click)="goBackToMenu()">
+      Выйти в меню
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-item">
+      <label for="startDate">Дата начала:</label>
+      <input
+        id="startDate"
+        type="date"
+        [(ngModel)]="startDate"
+      />
+    </div>
+
+    <div class="filter-item">
+      <label for="endDate">Дата конца:</label>
+      <input
+        id="endDate"
+        type="date"
+        [(ngModel)]="endDate"
+      />
+    </div>
+
+    <button class="btn btn-primary" (click)="loadSummary()">
+      Обновить
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="info-message">
+    Загрузка данных...
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && summary" class="content">
+
+    <!-- KPI по клиентам -->
+    <div class="kpi-cards">
+      <div class="kpi-card">
+        <div class="kpi-title">Клиенты за период</div>
+        <div class="kpi-value">
+          {{ summary.uniqueClientsCount }}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Новые клиенты</div>
+        <div class="kpi-value">
+          {{ summary.newClients }}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Постоянные клиенты</div>
+        <div class="kpi-value">
+          {{ summary.returningClients }}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Среднее кол-во покупок на клиента</div>
+        <div class="kpi-value">
+          {{ summary.averagePurchasesPerClient | number:'1.2-2' }}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Средний чек на клиента</div>
+        <div class="kpi-value">
+          {{ summary.averageCheckPerClient | number:'1.2-2' }} BYN
+        </div>
+      </div>
+    </div>
+
+    <!-- Динамика привлечения новых клиентов -->
+    <div class="section">
+      <h3>Динамика привлечения новых клиентов</h3>
+
+      <div *ngIf="summary.dailyNewClients?.length === 0" class="info-message">
+        В выбранный период не было новых клиентов.
+      </div>
+
+      <table *ngIf="summary.dailyNewClients?.length" class="data-table">
+        <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Новых клиентов</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let d of summary.dailyNewClients">
+          <td>{{ d.date }}</td>
+          <td>{{ d.newClients }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ТОП клиентов -->
+    <div class="section">
+      <h3>Топ клиентов по выручке</h3>
+
+      <div *ngIf="summary.topClients?.length === 0" class="info-message">
+        Нет данных для отображения топа клиентов.
+      </div>
+
+      <table *ngIf="summary.topClients?.length" class="data-table">
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>ID клиента</th>
+          <th>Кол-во покупок</th>
+          <th>Выручка, BYN</th>
+          <th>Средний чек, BYN</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let c of summary.topClients; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ c.clientId }}</td>
+          <td>{{ c.ordersCount }}</td>
+          <td>{{ c.totalRevenue | number:'1.2-2' }}</td>
+          <td>{{ c.averageCheck | number:'1.2-2' }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

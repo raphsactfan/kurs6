@@ -1,0 +1,110 @@
+<div class="container">
+
+  <!-- Верхняя панель: назад + заголовок -->
+  <div class="top-bar">
+    <button class="back-btn" (click)="goToMain()">← На главную</button>
+    <h2>Создание поставки</h2>
+  </div>
+
+  <!-- Сообщения об ошибке / успехе -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- Блок выбора поставщика и склада -->
+  <div class="top-bar selectors">
+    <div class="form-group">
+      <label for="supplierSelect">Поставщик:</label>
+      <select
+        id="supplierSelect"
+        name="supplierSelect"
+        [(ngModel)]="selectedSupplierId"
+        (change)="onSupplierChange()">
+        <option [ngValue]="null">-- выберите поставщика --</option>
+        <option *ngFor="let s of suppliers" [ngValue]="s.id">
+          {{ s.name }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="warehouseSelect">Склад:</label>
+      <select
+        id="warehouseSelect"
+        name="warehouseSelect"
+        [(ngModel)]="selectedWarehouseId">
+        <option [ngValue]="null">-- выберите склад --</option>
+        <option *ngFor="let w of warehouses" [ngValue]="w.id">
+          {{ w.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Таблица препаратов поставщика -->
+  <div *ngIf="supplierDrugSelections.length > 0" class="table-wrapper">
+    <h3>Препараты поставщика</h3>
+
+    <!-- Поиск по препаратам -->
+    <div class="top-bar search-bar">
+      <input
+        class="search-input"
+        [(ngModel)]="searchTerm"
+        placeholder="Поиск по названию или производителю"
+      />
+    </div>
+
+    <table class="table">
+      <thead>
+      <tr>
+        <th>Препарат</th>
+        <th>Производитель</th>
+        <th>Цена, BYN</th>
+        <th>Количество</th>
+        <th>Сумма, BYN</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let row of filteredSupplierDrugSelections; let i = index">
+        <td>{{ row.supplierDrug.drug.name }}</td>
+        <td>{{ row.supplierDrug.drug.manufacturer }}</td>
+        <td>{{ row.supplierDrug.price | number:'1.2-2' }}</td>
+        <td>
+          <input
+            type="number"
+            min="0"
+            [(ngModel)]="row.quantity"
+            (ngModelChange)="onQuantityChange()"
+            name="qty{{ i }}"
+            class="table-input"
+          />
+        </td>
+        <td>
+          {{ (row.supplierDrug.price || 0) * (row.quantity || 0) | number:'1.2-2' }}
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Итоговая стоимость -->
+  <div class="total" *ngIf="supplierDrugSelections.length > 0">
+    <span>Итоговая стоимость поставки:</span>
+    <strong>{{ totalCost | number:'1.2-2' }} BYN</strong>
+  </div>
+
+  <!-- Кнопка создания -->
+  <div class="actions">
+    <button
+      (click)="createDelivery()"
+      [disabled]="isSubmitting || !selectedSupplierId || !selectedWarehouseId"
+    >
+      Создать поставку
+    </button>
+  </div>
+
+</div>

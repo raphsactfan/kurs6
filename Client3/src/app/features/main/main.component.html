@@ -1,0 +1,159 @@
+<div class="main-container">
+
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="main-title">Панель управления</h1>
+      <div class="user-info">
+        <span class="user-role">
+          {{ role === 'admin' ? 'Администратор' : role === 'manager' ? 'Менеджер' : 'Аналитик' }}
+        </span>
+        <span class="user-login">{{ login }}</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <ng-container *ngIf="role !== 'admin'">
+        <button class="topbar-btn" (click)="goToProfile()">Профиль</button>
+      </ng-container>
+      <button class="logout-btn" (click)="logout()">Выйти</button>
+    </div>
+  </header>
+
+  <section class="welcome">
+    <p>
+      На главной странице сгруппированы основные функции системы по логическим разделам.
+      Набор доступных действий зависит от роли пользователя.
+    </p>
+  </section>
+
+  <!-- Аккордеон с разделами -->
+  <main class="menu-wrapper">
+
+    <!-- СПРАВОЧНИКИ -->
+    <details class="menu-section" *ngIf="role === 'admin' || role === 'manager'" open>
+      <summary class="menu-summary">
+        <span class="menu-summary-title">Справочники</span>
+        <span class="menu-summary-subtitle">Настройка основных сущностей системы</span>
+      </summary>
+
+      <div class="menu-group">
+        <button class="menu-item" *ngIf="role === 'admin'" (click)="goToUsers()">
+          <span class="menu-item-title">Пользователи</span>
+          <span class="menu-item-desc">Управление учётными записями и ролями</span>
+        </button>
+
+        <button class="menu-item" (click)="goToDrugs()">
+          <span class="menu-item-title">Препараты</span>
+          <span class="menu-item-desc">Справочник лекарственных средств</span>
+        </button>
+
+        <button class="menu-item" (click)="goToSuppliers()">
+          <span class="menu-item-title">Поставщики</span>
+          <span class="menu-item-desc">Список организаций-поставщиков</span>
+        </button>
+
+        <button class="menu-item" (click)="goToClients()">
+          <span class="menu-item-title">Клиенты</span>
+          <span class="menu-item-desc">Физические и юридические лица</span>
+        </button>
+
+        <button class="menu-item" (click)="goToAddresses()">
+          <span class="menu-item-title">Адреса</span>
+          <span class="menu-item-desc">Справочник адресов для складов и контрагентов</span>
+        </button>
+
+        <button class="menu-item" (click)="goToWarehouses()">
+          <span class="menu-item-title">Склады</span>
+          <span class="menu-item-desc">Места хранения товарных запасов</span>
+        </button>
+
+        <button class="menu-item" (click)="goToPrices()">
+          <span class="menu-item-title">Цены поставщиков</span>
+          <span class="menu-item-desc">Настройка прайс-листов поставщиков</span>
+        </button>
+      </div>
+    </details>
+
+    <!-- ОПЕРАЦИИ -->
+    <details class="menu-section" *ngIf="role === 'admin' || role === 'manager'" open>
+      <summary class="menu-summary">
+        <span class="menu-summary-title">Операции</span>
+        <span class="menu-summary-subtitle">Документы по поставкам и продажам</span>
+      </summary>
+
+      <div class="menu-group">
+        <button class="menu-item" (click)="goToDeliveryCreate()">
+          <span class="menu-item-title">Создать поставку</span>
+          <span class="menu-item-desc">Оформление поступления товара на склад</span>
+        </button>
+
+        <button class="menu-item" (click)="goToDeliveryHistory()">
+          <span class="menu-item-title">История поставок</span>
+          <span class="menu-item-desc">Просмотр ранее оформленных поставок</span>
+        </button>
+
+        <button class="menu-item" (click)="goToWarehouseSelection()">
+          <span class="menu-item-title">Содержимое складов</span>
+          <span class="menu-item-desc">Текущие остатки по складам</span>
+        </button>
+
+        <button class="menu-item" (click)="goToSaleCreate()">
+          <span class="menu-item-title">Создать продажу</span>
+          <span class="menu-item-desc">Оформление реализации препаратов клиентам</span>
+        </button>
+
+        <button class="menu-item" (click)="goToSaleHistory()">
+          <span class="menu-item-title">История продаж</span>
+          <span class="menu-item-desc">Архив проведённых продаж</span>
+        </button>
+      </div>
+    </details>
+
+    <!-- АНАЛИТИКА И ОТЧЁТЫ -->
+    <details class="menu-section" *ngIf="role === 'admin' || role === 'analyst'" open>
+      <summary class="menu-summary">
+        <span class="menu-summary-title">Аналитика и отчётность</span>
+        <span class="menu-summary-subtitle">Оценка эффективности работы аптечной сети</span>
+      </summary>
+
+      <div class="menu-group">
+        <button class="menu-item" (click)="goToWarehouseSelection()">
+          <span class="menu-item-title">Содержимое складов</span>
+          <span class="menu-item-desc">Контроль товарных запасов</span>
+        </button>
+
+        <button class="menu-item" (click)="goToSalesAnalytics()">
+          <span class="menu-item-title">Аналитика продаж</span>
+          <span class="menu-item-desc">Динамика и структура продаж</span>
+        </button>
+
+        <button class="menu-item" (click)="goToDeliveryAnalytics()">
+          <span class="menu-item-title">Аналитика поставок</span>
+          <span class="menu-item-desc">Оценка поставщиков и поставок</span>
+        </button>
+
+        <button class="menu-item" (click)="goToClientAnalytics()">
+          <span class="menu-item-title">Аналитика клиентов</span>
+          <span class="menu-item-desc">Активность и сегменты клиентов</span>
+        </button>
+
+        <button class="menu-item" (click)="goToFinancialAnalytics()">
+          <span class="menu-item-title">Финансовая аналитика</span>
+          <span class="menu-item-desc">Выручка, затраты и маржинальность</span>
+        </button>
+
+        <button class="menu-item" *ngIf="role === 'analyst'" (click)="goToSalesReport()">
+          <span class="menu-item-title">Отчёт по продажам</span>
+          <span class="menu-item-desc">Формирование печатного отчёта по продажам</span>
+        </button>
+
+        <button class="menu-item" *ngIf="role === 'analyst'" (click)="goToDeliveryReport()">
+          <span class="menu-item-title">Отчёт по поставкам</span>
+          <span class="menu-item-desc">Формирование печатного отчёта по поставкам</span>
+        </button>
+      </div>
+    </details>
+
+  </main>
+</div>

@@ -1,0 +1,134 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Финансовая аналитика</h2>
+    <button class="btn btn-secondary" (click)="goBackToMenu()">
+      Выйти в меню
+    </button>
+  </div>
+
+  <!-- Фильтры по датам -->
+  <div class="filters">
+    <div class="filter-item">
+      <label for="startDate">Дата начала:</label>
+      <input
+        id="startDate"
+        type="date"
+        [(ngModel)]="startDate"
+      />
+    </div>
+
+    <div class="filter-item">
+      <label for="endDate">Дата конца:</label>
+      <input
+        id="endDate"
+        type="date"
+        [(ngModel)]="endDate"
+      />
+    </div>
+
+    <button class="btn btn-primary" (click)="loadFinance()">
+      Обновить
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="info-message">
+    Загрузка данных...
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage" class="content">
+
+    <!-- KPI карточки -->
+    <div class="kpi-cards">
+      <div class="kpi-card">
+        <div class="kpi-title">Gross Revenue (выручка)</div>
+        <div class="kpi-value">
+          {{ grossRevenue | number:'1.2-2' }} BYN
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">COGS (себестоимость)</div>
+        <div class="kpi-value">
+          {{ cogs | number:'1.2-2' }} BYN
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Gross Profit (прибыль)</div>
+        <div class="kpi-value">
+          {{ grossProfit | number:'1.2-2' }} BYN
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Gross Margin</div>
+        <div class="kpi-value">
+          {{ grossMarginPercent | number:'1.2-2' }} %
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Average Revenue per Client</div>
+        <div class="kpi-value">
+          {{ avgRevenuePerClient | number:'1.2-2' }} BYN
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">LTV (за период)</div>
+        <div class="kpi-value">
+          {{ ltv | number:'1.2-2' }} BYN
+        </div>
+      </div>
+    </div>
+
+    <!-- График линия выручки и прибыли -->
+    <div class="section">
+      <h3>График: выручка и прибыль по дням</h3>
+
+      <div *ngIf="!dailyFinance.length" class="info-message">
+        За выбранный период нет данных для построения графика.
+      </div>
+
+      <div class="chart-container">
+        <canvas #revenueProfitCanvas></canvas>
+      </div>
+    </div>
+
+    <!-- Линия выручки и прибыли по периодам (таблица) -->
+    <div class="section">
+      <h3>Динамика выручки и прибыли по дням</h3>
+
+      <div *ngIf="!dailyFinance.length" class="info-message">
+        За выбранный период нет данных.
+      </div>
+
+      <table *ngIf="dailyFinance.length" class="data-table">
+        <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Выручка, BYN</th>
+          <th>Себестоимость, BYN</th>
+          <th>Прибыль, BYN</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let row of dailyFinance">
+          <td>{{ row.date }}</td>
+          <td>{{ row.revenue | number:'1.2-2' }}</td>
+          <td>{{ row.cost | number:'1.2-2' }}</td>
+          <td [ngClass]="{ 'negative': row.profit < 0 }">
+            {{ row.profit | number:'1.2-2' }}
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

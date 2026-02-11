@@ -1,0 +1,178 @@
+<div class="container">
+  <!-- Верхняя панель: назад + заголовок -->
+  <div class="top-bar">
+    <button class="back-btn" (click)="goToMain()">← На главную</button>
+    <h2>Цены препаратов по поставщикам</h2>
+  </div>
+
+  <!-- Поиск по препаратам для выпадающего списка -->
+  <ng-container *ngIf="role === 'admin'">
+    <div class="top-bar">
+      <input
+        class="search-input"
+        [(ngModel)]="globalDrugSearch"
+        placeholder="Поиск по названию или производителю"
+      />
+    </div>
+  </ng-container>
+
+  <!-- Ошибки -->
+  <div class="errors" *ngIf="errorSuppliers">
+    {{ errorSuppliers }}
+  </div>
+  <div class="errors" *ngIf="errorDrugs">
+    {{ errorDrugs }}
+  </div>
+
+  <!-- Глобальная загрузка -->
+  <div *ngIf="loadingSuppliers || loadingDrugs" class="loading">
+    Загрузка данных...
+  </div>
+
+  <!-- Блоки по поставщикам -->
+  <div class="suppliers-container" *ngIf="!loadingSuppliers && !loadingDrugs">
+
+    <div *ngFor="let block of blocks" class="supplier-block">
+      <!-- Заголовок блока поставщика -->
+      <div class="supplier-header">
+        <h3>{{ block.supplier.name }}</h3>
+        <div class="supplier-info">
+          <div *ngIf="block.supplier.contactPerson">
+            Контактное лицо: {{ block.supplier.contactPerson }}
+          </div>
+          <div *ngIf="block.supplier.phone">
+            Телефон: {{ block.supplier.phone }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Ошибка/загрузка для конкретного поставщика -->
+      <div class="block-error" *ngIf="block.error">
+        {{ block.error }}
+      </div>
+      <div *ngIf="block.loading" class="loading-small">
+        Загрузка препаратов для этого поставщика...
+      </div>
+
+      <ng-container *ngIf="!block.loading">
+        <!-- Фильтр по уже добавленным позициям -->
+        <div class="top-bar inner-top-bar">
+          <input
+            class="search-input short-search"
+            [(ngModel)]="block.filter"
+            placeholder="Поиск по препаратам этого поставщика"
+          />
+        </div>
+
+        <!-- Таблица цен -->
+        <table class="table" *ngIf="block.items.length > 0; else noItems">
+          <thead>
+          <tr>
+            <th>Препарат</th>
+            <th>Производитель</th>
+            <th>Срок годности</th>
+            <th>Цена, руб.</th>
+            <th *ngIf="canEdit">Действия</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          <tr *ngFor="let item of getFilteredItems(block)">
+            <td>{{ item.drug.name }}</td>
+            <td>{{ item.drug.manufacturer }}</td>
+            <td>{{ formatMonths(item.drug.expirationDate) }}</td>
+
+            <td>
+              <ng-container *ngIf="canEdit; else managerPrice">
+                <ng-container *ngIf="editingItem === item; else viewPrice">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    [(ngModel)]="editingPrice"
+                    class="table-input"
+                  />
+                </ng-container>
+                <ng-template #viewPrice>
+                  {{ item.price | number:'1.2-2' }}
+                </ng-template>
+              </ng-container>
+              <ng-template #managerPrice>
+                {{ item.price | number:'1.2-2' }}
+              </ng-template>
+            </td>
+
+            <!-- Кнопки действий только для админа -->
+            <td class="actions" *ngIf="canEdit">
+              <ng-container *ngIf="editingItem === item; else editButtons">
+                <button
+                  class="action-btn"
+                  (click)="savePrice(block, item)"
+                  title="Сохранить цену"
+                >
+                  💾
+                </button>
+                <button
+                  class="action-btn"
+                  (click)="cancelEdit()"
+                  title="Отмена"
+                >
+                  ✖
+                </button>
+              </ng-container>
+
+              <ng-template #editButtons>
+                <button
+                  class="action-btn"
+                  (click)="editPrice(item)"
+                  title="Редактировать цену"
+                >
+                  ✎
+                </button>
+                <button
+                  class="action-btn delete"
+                  (click)="deletePrice(block, item)"
+                  title="Удалить позицию"
+                >
+                  🗑
+                </button>
+              </ng-template>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+
+        <ng-template #noItems>
+          <div class="no-items">
+            У этого поставщика пока нет ни одного препарата.
+          </div>
+        </ng-template>
+
+        <!-- Добавление новой записи -->
+        <div class="top-bar add-bar" *ngIf="canEdit">
+          <select
+            [(ngModel)]="block.newDrugId"
+            class="short-input"
+          >
+            <option [ngValue]="null">-- выберите препарат --</option>
+            <option *ngFor="let d of getAvailableDrugsFor(block)" [ngValue]="d.id">
+              {{ d.name }} ({{ d.manufacturer }})
+            </option>
+          </select>
+
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="block.newPrice"
+            class="short-input"
+            placeholder="Цена, руб."
+          />
+
+          <button (click)="addPrice(block)">Добавить</button>
+        </div>
+      </ng-container>
+    </div>
+
+  </div>
+</div>

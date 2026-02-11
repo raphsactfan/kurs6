@@ -1,0 +1,126 @@
+<div class="container">
+  <!-- Верхняя панель: кнопка назад + заголовок -->
+  <div class="top-bar">
+    <button class="back-btn" (click)="goToMain()">← На главную</button>
+    <h2>История продаж</h2>
+    <button
+      *ngIf="!isLoading && filteredSales.length > 0"
+      class="export-btn"
+      (click)="exportToExcel()">
+      Выгрузить в Excel
+    </button>
+  </div>
+
+  <!-- Фильтр по датам -->
+  <div class="filter-bar" *ngIf="!isLoading && sales.length > 0">
+    <div class="filter-group">
+      <label for="fromDate">С даты:</label>
+      <input
+        id="fromDate"
+        type="date"
+        [(ngModel)]="fromDate"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label for="toDate">По дату:</label>
+      <input
+        id="toDate"
+        type="date"
+        [(ngModel)]="toDate"
+      />
+    </div>
+
+    <button class="btn-clear" (click)="clearDateFilter()">Сбросить</button>
+  </div>
+
+  <!-- Сообщения об ошибке / загрузке -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    Загрузка данных...
+  </div>
+
+  <div *ngIf="!isLoading && filteredSales.length === 0" class="no-items">
+    Нет данных по продажам за выбранный период.
+  </div>
+
+  <div *ngIf="!isLoading && filteredSales.length > 0" class="history">
+    <table class="table sale-table">
+      <thead>
+      <tr>
+        <th>Дата продажи</th>
+        <th>Клиент</th>
+        <th>Склад</th>
+        <th>Ответственный</th>
+        <th>Общая сумма</th>
+        <th>Действия</th>
+      </tr>
+      </thead>
+      <tbody>
+      <ng-container *ngFor="let sale of filteredSales">
+        <!-- Основная строка продажи -->
+        <tr class="sale-row">
+          <td>{{ sale.saleDate | date: 'dd.MM.yyyy' }}</td>
+          <td>{{ sale.clientName }}</td>
+          <td>{{ sale.warehouseName }}</td>
+          <td>{{ sale.responsibleUserLogin }}</td>
+          <td class="text-right">
+            <strong>{{ sale.totalCost | number: '1.2-2' }} BYN</strong>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" (click)="toggleDetails(sale.id)">
+              {{ sale.isDetailsVisible ? 'Скрыть детали' : 'Показать детали' }}
+            </button>
+            <button
+              class="btn btn-sm btn-outline-secondary print-btn"
+              (click)="printSale(sale)">
+              Печать (PDF)
+            </button>
+          </td>
+        </tr>
+
+        <!-- Раскрывающаяся строка с деталями -->
+        <tr *ngIf="sale.isDetailsVisible" class="details-row">
+          <td colspan="6" class="p-0">
+            <div class="details-container">
+              <h3 class="details-title">
+                Детали продажи от {{ sale.saleDate | date: 'dd.MM.yyyy' }}
+              </h3>
+
+              <table class="table table-sm details-table mb-0">
+                <thead class="thead-light">
+                <tr>
+                  <th>Препарат</th>
+                  <th>Производитель</th>
+                  <th>Цена за ед.</th>
+                  <th>Кол-во</th>
+                  <th>Сумма</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let item of sale.items">
+                  <td>{{ item.drugName }}</td>
+                  <td>{{ item.manufacturer }}</td>
+                  <td>{{ item.price | number: '1.2-2' }} BYN</td>
+                  <td>{{ item.quantity }}</td>
+                  <td><strong>{{ item.lineTotal | number: '1.2-2' }} BYN</strong></td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr class="font-weight-bold bg-light">
+                  <td colspan="4" class="text-right">Итого:</td>
+                  <td>{{ sale.totalCost | number: '1.2-2' }} BYN</td>
+                </tr>
+                </tfoot>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+      </tbody>
+    </table>
+  </div>
+</div>

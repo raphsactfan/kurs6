@@ -1,0 +1,98 @@
+<div class="container">
+  <!-- Верхняя панель: кнопка на главную + заголовок -->
+  <div class="top-bar">
+    <button class="back-btn" (click)="goToMain()">← На главную</button>
+    <h2>Содержимое складов</h2>
+  </div>
+
+  <!-- Ошибка -->
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Загрузка -->
+  <div *ngIf="isLoading" class="loading">
+    Загрузка складов...
+  </div>
+
+  <!-- Нет складов -->
+  <div *ngIf="!isLoading && warehouses.length === 0" class="no-items">
+    Нет доступных складов.
+  </div>
+
+  <!-- Список складов -->
+  <div *ngIf="!isLoading && warehouses.length > 0">
+
+    <!-- Выбор склада -->
+    <div class="top-bar">
+      <label for="warehouse-select">Выберите склад:</label>
+      <select
+        id="warehouse-select"
+        [(ngModel)]="selectedWarehouseId"
+        (change)="loadWarehouseDrugs()">
+        <option [ngValue]="null" disabled>-- Выберите склад --</option>
+        <option *ngFor="let warehouse of warehouses" [ngValue]="warehouse.id">
+          {{ warehouse.name }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Поиск, сортировка и выгрузка -->
+    <div class="top-bar" *ngIf="selectedWarehouseId !== null && warehouseDrugs.length > 0">
+      <input
+        class="search-input"
+        [(ngModel)]="search"
+        placeholder="Поиск по названию или производителю"
+      />
+
+      <select [(ngModel)]="sortBy">
+        <option value="">Без сортировки</option>
+        <option value="drugName">По названию препарата</option>
+        <option value="manufacturer">По производителю</option>
+        <option value="quantity">По количеству</option>
+      </select>
+
+      <button class="sort-btn" (click)="toggleSortDirection()">
+        {{ sortDirection === 'asc' ? '▲' : '▼' }}
+      </button>
+
+      <button (click)="applyFilters()">
+        Применить
+      </button>
+
+      <!-- Кнопка выгрузки вправо -->
+      <button
+        class="export-btn"
+        (click)="exportToExcel()">
+        Выгрузить в Excel
+      </button>
+    </div>
+
+    <!-- Таблица с препаратами -->
+    <div *ngIf="selectedWarehouseId !== null && warehouseDrugs.length > 0">
+      <h3>Содержимое склада: {{ selectedWarehouseName }}</h3>
+
+      <table class="table">
+        <thead>
+        <tr>
+          <th>Препарат</th>
+          <th>Производитель</th>
+          <th>Количество</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let drug of filteredDrugs">
+          <td>{{ drug.drugName }}</td>
+          <td>{{ drug.manufacturer }}</td>
+          <td>{{ drug.quantity }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Склад выбран, но пустой -->
+    <div *ngIf="selectedWarehouseId !== null && warehouseDrugs.length === 0" class="no-items">
+      Нет препаратов на складе.
+    </div>
+  </div>
+</div>

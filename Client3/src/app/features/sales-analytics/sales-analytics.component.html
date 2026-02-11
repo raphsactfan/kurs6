@@ -1,0 +1,121 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Аналитика продаж</h2>
+    <button class="btn btn-secondary" (click)="goBackToMenu()">
+      Выйти в меню
+    </button>
+  </div>
+
+  <!-- Фильтры по датам -->
+  <div class="filters">
+    <div class="filter-item">
+      <label for="startDate">Дата начала:</label>
+      <input
+        id="startDate"
+        type="date"
+        [(ngModel)]="startDate"
+      />
+    </div>
+
+    <div class="filter-item">
+      <label for="endDate">Дата конца:</label>
+      <input
+        id="endDate"
+        type="date"
+        [(ngModel)]="endDate"
+      />
+    </div>
+
+    <button class="btn btn-primary" (click)="loadSummary()">
+      Обновить
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="info-message">
+    Загрузка данных...
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Основной контент аналитики -->
+  <div *ngIf="!isLoading && summary" class="content">
+
+    <!-- Карточки с KPI -->
+    <div class="kpi-cards">
+      <div class="kpi-card">
+        <div class="kpi-title">Общая выручка</div>
+        <div class="kpi-value">
+          {{ summary.totalRevenue | number:'1.2-2' }} BYN
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Количество продаж</div>
+        <div class="kpi-value">
+          {{ summary.salesCount }}
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-title">Средний чек</div>
+        <div class="kpi-value">
+          {{ summary.averageCheck | number:'1.2-2' }} BYN
+        </div>
+      </div>
+    </div>
+
+    <!-- Динамика выручки -->
+    <div class="section">
+      <h3>Динамика выручки по дням</h3>
+
+      <div *ngIf="summary.dailyRevenue?.length === 0" class="info-message">
+        За выбранный период нет данных о продажах.
+      </div>
+
+      <table *ngIf="summary.dailyRevenue?.length" class="data-table">
+        <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Выручка, BYN</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let day of summary.dailyRevenue">
+          <td>{{ day.date }}</td>
+          <td>{{ day.revenue | number:'1.2-2' }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ТОП препаратов -->
+    <div class="section">
+      <h3>Топ продаваемых препаратов</h3>
+
+      <div *ngIf="summary.topProducts?.length === 0" class="info-message">
+        Нет данных для отображения топа препаратов.
+      </div>
+
+      <table *ngIf="summary.topProducts?.length" class="data-table">
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Препарат</th>
+          <th>Продано, шт.</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let p of summary.topProducts; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ p.drugName }}</td>
+          <td>{{ p.totalQuantity }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

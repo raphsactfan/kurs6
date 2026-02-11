@@ -1,0 +1,124 @@
+<div class="container">
+  <div class="top-bar">
+    <button class="back-btn" (click)="goToMain()">← На главную</button>
+    <h2>Поставщики</h2>
+  </div>
+
+  <!-- Поиск и сортировка -->
+  <div class="top-bar">
+    <input
+      class="search-input"
+      [(ngModel)]="search"
+      placeholder="Поиск по имени, контакту или телефону"
+    />
+
+    <select [(ngModel)]="sortBy">
+      <option value="">Без сортировки</option>
+      <option value="name">По имени</option>
+      <option value="contactPerson">По контактному лицу</option>
+      <option value="phone">По телефону</option>
+    </select>
+
+    <button class="sort-btn" (click)="toggleSortDirection()">
+      {{ sortDirection === 'asc' ? '▲' : '▼' }}
+    </button>
+
+    <button (click)="applyFilters()">Применить</button>
+  </div>
+
+  <!-- Добавление нового поставщика -->
+  <div class="top-bar" *ngIf="isAdmin">
+    <input [(ngModel)]="newSupplier.name" placeholder="Имя поставщика" class="short-input" />
+    <input [(ngModel)]="newSupplier.contactPerson" placeholder="Контактное лицо" class="short-input" />
+    <input [(ngModel)]="newSupplier.phone" placeholder="Телефон" class="short-input" />
+  </div>
+
+  <div class="top-bar" *ngIf="isAdmin">
+    <input [(ngModel)]="newSupplier.country" placeholder="Страна" class="short-input" />
+    <input [(ngModel)]="newSupplier.city" placeholder="Город" class="short-input" />
+    <input [(ngModel)]="newSupplier.street" placeholder="Улица" class="short-input" />
+
+    <button (click)="addSupplier()">Добавить</button>
+  </div>
+
+  <!-- Таблица поставщиков -->
+  <table class="table">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Имя</th>
+      <th>Контактное лицо</th>
+      <th>Телефон</th>
+      <th>Адрес</th>
+      <th *ngIf="isAdmin">Действия</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr *ngFor="let s of filteredSuppliers">
+      <td>{{ s.id }}</td>
+
+      <!-- Имя -->
+      <td>
+        <ng-container *ngIf="isAdmin && editingSupplier?.id === s.id; else nameView">
+          <input [(ngModel)]="editingSupplier!.name" class="table-input" />
+        </ng-container>
+        <ng-template #nameView>{{ s.name }}</ng-template>
+      </td>
+
+      <!-- Контактное лицо -->
+      <td>
+        <ng-container *ngIf="isAdmin && editingSupplier?.id === s.id; else contactView">
+          <input [(ngModel)]="editingSupplier!.contactPerson" class="table-input" />
+        </ng-container>
+        <ng-template #contactView>{{ s.contactPerson }}</ng-template>
+      </td>
+
+      <!-- Телефон -->
+      <td>
+        <ng-container *ngIf="isAdmin && editingSupplier?.id === s.id; else phoneView">
+          <input [(ngModel)]="editingSupplier!.phone" class="table-input" />
+        </ng-container>
+        <ng-template #phoneView>{{ s.phone }}</ng-template>
+      </td>
+
+      <!-- Адрес: просмотр или редактирование -->
+      <td>
+        <ng-container *ngIf="isAdmin && editingSupplier?.id === s.id; else addressView">
+          <div class="address-edit">
+            <input
+              [(ngModel)]="editingSupplier!.address!.country"
+              placeholder="Страна"
+              class="table-input address-input"
+            />
+            <input
+              [(ngModel)]="editingSupplier!.address!.city"
+              placeholder="Город"
+              class="table-input address-input"
+            />
+            <input
+              [(ngModel)]="editingSupplier!.address!.street"
+              placeholder="Улица"
+              class="table-input address-input"
+            />
+          </div>
+        </ng-container>
+        <ng-template #addressView>
+          {{ formatAddress(s) }}
+        </ng-template>
+      </td>
+
+      <td class="actions" *ngIf="isAdmin">
+        <ng-container *ngIf="editingSupplier?.id === s.id; else actionButtons">
+          <button class="action-btn save" (click)="saveSupplier()">💾</button>
+          <button class="action-btn cancel" (click)="cancelEdit()">✖</button>
+        </ng-container>
+        <ng-template #actionButtons>
+          <button class="action-btn edit" (click)="editSupplier(s)">✎</button>
+          <button class="action-btn delete" (click)="deleteSupplier(s.id)">🗑</button>
+        </ng-template>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

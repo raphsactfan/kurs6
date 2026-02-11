@@ -1,0 +1,73 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Отчёт по продажам</h2>
+    <button class="btn btn-secondary" (click)="goBackToMenu()">
+      Выйти в меню
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="filter-item">
+      <label for="startDate">Дата начала:</label>
+      <input
+        id="startDate"
+        type="date"
+        [(ngModel)]="startDate"
+      />
+    </div>
+
+    <div class="filter-item">
+      <label for="endDate">Дата конца:</label>
+      <input
+        id="endDate"
+        type="date"
+        [(ngModel)]="endDate"
+      />
+    </div>
+
+    <button class="btn btn-primary" (click)="loadPreview()" [disabled]="isLoading">
+      {{ isLoading ? 'Загрузка...' : 'Показать отчёт' }}
+    </button>
+
+    <button class="btn btn-outline" (click)="downloadReport()" [disabled]="isLoading">
+      Скачать Excel
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <table *ngIf="previewRows.length" class="data-table">
+    <thead>
+    <tr>
+      <th>ID продажи</th>
+      <th>Дата</th>
+      <th>Клиент</th>
+      <th>Склад</th>
+      <th>Препарат</th>
+      <th>Кол-во</th>
+      <th>Цена, BYN</th>
+      <th>Сумма, BYN</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let row of previewRows">
+      <td>{{ row.saleId }}</td>
+      <td>{{ row.saleDate }}</td>
+      <td>{{ row.clientName }}</td>
+      <td>{{ row.warehouseName }}</td>
+      <td>{{ row.drugName }}</td>
+      <td>{{ row.quantity }}</td>
+      <td>{{ row.price | number:'1.2-2' }}</td>
+      <td>{{ row.total | number:'1.2-2' }}</td>
+    </tr>
+    </tbody>
+  </table>
+
+</div>
